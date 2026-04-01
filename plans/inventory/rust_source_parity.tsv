@@ -1,0 +1,18 @@
+# source_api_id	status	crystal_refs	notes
+src/lib.rs::enum::SqliteError	mapped	src/crig-sqlite.cr:13-36	Port: SqliteError class hierarchy
+src/lib.rs::func::add_rows_with_txn	missing	-	Not yet implemented
+src/lib.rs::func::index	missing	-	Not yet implemented
+src/lib.rs::func::indexed	mapped	src/crig-sqlite.cr:48-51	Port: Column#indexed method
+src/lib.rs::func::is_not_null	mapped	src/crig-sqlite.cr:124-126	Port: SqliteSearchFilter.is_not_null
+src/lib.rs::func::is_null	mapped	src/crig-sqlite.cr:119-121	Port: SqliteSearchFilter.is_null
+src/lib.rs::func::new	partial	src/crig-sqlite.cr:44-46, 221-224	Port: Column.new and SqliteVectorStore.new
+src/lib.rs::func::not	mapped	src/crig-sqlite.cr:96-99	Port: SqliteSearchFilter#not
+src/lib.rs::method::Column.new	mapped	src/crig-sqlite.cr:44-46	Port: Column.new constructor
+src/lib.rs::method::SqliteSearchFilter.not	mapped	src/crig-sqlite.cr:96-99	Port: SqliteSearchFilter#not
+src/lib.rs::method::SqliteVectorIndex.new	missing	-	Not yet implemented
+src/lib.rs::struct::Column	mapped	src/crig-sqlite.cr:39-52	Port: Column struct with getters
+src/lib.rs::struct::SqliteSearchFilter	mapped	src/crig-sqlite.cr:58-166	Port: SqliteSearchFilter class with query methods
+src/lib.rs::struct::SqliteVectorIndex	missing	-	Not yet implemented
+src/lib.rs::struct::SqliteVectorStore	partial	src/crig-sqlite.cr:169-215	Port: Basic SqliteVectorStore structure
+src/lib.rs::trait::ColumnValue	mapped	src/crig-sqlite.cr:55-58, 227-261	Port: ColumnValue module with implementations
+src/lib.rs::trait::SqliteVectorStoreTable	mapped	src/crig-sqlite.cr:171-182	Port: SqliteVectorStoreTable module

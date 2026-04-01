@@ -1,0 +1,18 @@
+# source_id	kind	status	crystal_refs	notes
+src/lib.rs::enum::SqliteError	enum	ported	src/crig-sqlite.cr:13-36	Port: SqliteError class hierarchy
+src/lib.rs::func::add_rows_with_txn	func	ported	src/crig-sqlite.cr:236-271	Port: add_rows_with_txn method with embedding insertion
+src/lib.rs::func::index	func	ported	src/crig-sqlite.cr:283-286	Port: index method creates SqliteVectorIndex
+src/lib.rs::func::indexed	func	ported	src/crig-sqlite.cr:48-51	Port: Column#indexed method
+src/lib.rs::func::is_not_null	func	ported	src/crig-sqlite.cr:124-126	Port: SqliteSearchFilter.is_not_null
+src/lib.rs::func::is_null	func	ported	src/crig-sqlite.cr:119-121	Port: SqliteSearchFilter.is_null
+src/lib.rs::func::new	func	ported	src/crig-sqlite.cr:44-46, 180-181, 295-298	Port: Column.new, SqliteVectorStore.new, SqliteVectorIndex.new
+src/lib.rs::func::not	func	ported	src/crig-sqlite.cr:96-99	Port: SqliteSearchFilter#not
+src/lib.rs::method::Column.new	method	ported	src/crig-sqlite.cr:44-46	Port: Column.new constructor
+src/lib.rs::method::SqliteSearchFilter.not	method	ported	src/crig-sqlite.cr:96-99	Port: SqliteSearchFilter#not
+src/lib.rs::method::SqliteVectorIndex.new	method	ported	src/crig-sqlite.cr:295-298	Port: SqliteVectorIndex.new constructor
+src/lib.rs::struct::Column	struct	ported	src/crig-sqlite.cr:39-52	Port: Column struct with getters
+src/lib.rs::struct::SqliteSearchFilter	struct	ported	src/crig-sqlite.cr:58-166	Port: SqliteSearchFilter class with query methods
+src/lib.rs::struct::SqliteVectorIndex	struct	ported	src/crig-sqlite.cr:290-305	Port: SqliteVectorIndex struct with embedding model
+src/lib.rs::struct::SqliteVectorStore	struct	ported	src/crig-sqlite.cr:169-288	Port: Complete SqliteVectorStore with table creation and document insertion
+src/lib.rs::trait::ColumnValue	trait	ported	src/crig-sqlite.cr:55-58, 307-333	Port: ColumnValue module with implementations for String, Int32, Float64
+src/lib.rs::trait::SqliteVectorStoreTable	trait	ported	src/crig-sqlite.cr:171-182	Port: SqliteVectorStoreTable module
