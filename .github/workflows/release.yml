@@ -1,0 +1,153 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux-x86_64
+            extension_name: vec0.so
+            crystal_target: linux-x86_64
+          - os: ubuntu-22.04
+            platform: linux-aarch64
+            extension_name: vec0.so
+            crystal_target: linux-aarch64
+          - os: macos-14
+            platform: macos-aarch64
+            extension_name: vec0.dylib
+            crystal_target: macos-arm64
+          - os: macos-14
+            platform: macos-x86_64
+            extension_name: vec0.dylib
+            crystal_target: macos-x86_64
+          - os: windows-2022
+            platform: windows-x86_64
+            extension_name: vec0.dll
+            crystal_target: windows-x86_64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: ${{ matrix.crystal == 'windows' && '1.19.1' || 'latest' }}
+
+      - name: Install dependencies
+        run: |
+          shards install
+          make deps
+
+      - name: Download sqlite-vec extension
+        run: |
+          VERSION="0.1.9"
+          URL="https://github.com/asg017/sqlite-vec/releases/download/v$VERSION/sqlite-vec-$VERSION-loadable-${{ matrix.platform }}.tar.gz"
+          mkdir -p lib
+          curl -L -o /tmp/sqlite-vec.tar.gz "$URL"
+          tar -xzf /tmp/sqlite-vec.tar.gz -C lib/
+          # Rename to standard name
+          if [ -f "lib/vec0.dylib" ]; then
+            mv lib/vec0.dylib "lib/${{ matrix.extension_name }}"
+          elif [ -f "lib/vec0.so" ]; then
+            mv lib/vec0.so "lib/${{ matrix.extension_name }}"
+          elif [ -f "lib/vec0.dll" ]; then
+            mv lib/vec0.dll "lib/${{ matrix.extension_name }}"
+          fi
+
+      - name: Run tests
+        run: make test
+
+      - name: Build package
+        run: |
+          mkdir -p dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}
+          cp -r src lib shard.yml LICENSE README.md AGENTS.md dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}/
+          # Create install script
+          cat > dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}/install.sh << 'EOF'
+          #!/bin/bash
+          # Install script for crig-sqlite
+          echo "Installing crig-sqlite..."
+
+          # Copy extension to lib directory
+          mkdir -p "$(pwd)/lib"
+          cp lib/* "$(pwd)/lib/" 2>/dev/null || true
+
+          echo "✅ crig-sqlite installed"
+          echo "Add to your shard.yml:"
+          echo "  crig-sqlite:"
+          echo "    github: dsisnero/crig-sqlite"
+          echo "    version: ${{ github.ref_name }}"
+          EOF
+          chmod +x dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}/install.sh
+
+          # Create README for package
+          cat > dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}/README-PACKAGE.md << 'EOF'
+          # crig-sqlite ${{ github.ref_name }} (${{ matrix.platform }})
+
+          This package includes the sqlite-vec extension pre-compiled for ${{ matrix.platform }}.
+
+          ## Installation
+
+          1. Add to your shard.yml:
+          ```yaml
+          dependencies:
+            crig-sqlite:
+              github: dsisnero/crig-sqlite
+              version: ${{ github.ref_name }}
+          ```
+
+          2. Run `shards install`
+
+          ## Usage
+
+          ```crystal
+          require "crig-sqlite"
+
+          # Open database with extension
+          db, loaded = CrigSqlite::Extensions.open_with_vec(":memory:")
+          if loaded
+            puts "SQLite Vec extension loaded successfully!"
+          else
+            puts "Failed to load extension"
+          end
+          ```
+
+          The extension is automatically loaded from the lib/ directory.
+          EOF
+
+          # Create tarball
+          cd dist
+          tar -czf crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}.tar.gz crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}
+          cd ..
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}
+          path: dist/crig-sqlite-${{ github.ref_name }}-${{ matrix.platform }}.tar.gz
+
+  create-release:
+    needs: build-matrix
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: artifacts/**/*.tar.gz
+          generate_release_notes: true
+          prerelease: false
