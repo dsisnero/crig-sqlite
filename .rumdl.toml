@@ -1,0 +1,32 @@
+# rumdl configuration for crig-sqlite
+
+[global]
+# List of file/directory patterns to exclude from linting
+exclude = [
+    ".git",
+    ".github",
+    "lib",
+    "temp",
+    "vendor",
+    "spec",
+    "CHANGELOG.md",
+    "LICENSE.md",
+]
+
+# Respect .gitignore files when scanning directories
+respect-gitignore = true
+
+# Markdown flavor/dialect
+flavor = "gfm"  # GitHub Flavored Markdown
+
+# Rule-specific configurations
+
+[MD013]
+line-length = 100
+code-blocks = false
+tables = false
+headings = true
+
+[MD044]
+names = ["crig-sqlite", "Rig", "SQLite", "Crystal", "GitHub"]
+code-blocks = false

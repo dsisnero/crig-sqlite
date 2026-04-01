@@ -1,0 +1,31 @@
+# Ameba configuration for crig-sqlite
+Version: "1.7.0-dev"
+
+Excluded:
+  - temp/**/*
+  - lib/**/*
+  - vendor/**/*
+  - spec/**/*
+
+# Lint rules configuration
+Style/RedundantReturn:
+  Enabled: false
+
+Style/UnlessElse:
+  Enabled: false
+
+Performance/Size:
+  Enabled: false
+
+Style/VerboseBlock:
+  Enabled: false
+
+Lint/ShadowingOuterLocalVar:
+  Enabled: false
+
+Lint/MissingCopDirective:
+  Enabled: false
+
+# Disable predicate naming for upstream parity
+Naming/PredicateName:
+  Enabled: false
