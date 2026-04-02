@@ -1,8 +1,23 @@
 /.crystal-cache/
-/lib/
 /bin/
 /.shards/
 *.dwarf
+
+# Libraries - ignore all but sqlite3 (has local patches)
+/lib/*
+!/lib/sqlite3/
+/lib/sqlite3/*
+!/lib/sqlite3/src/
+!/lib/sqlite3/src/**
+
+# Keep other shards ignored
+/lib/db/
+/lib/crig/
+/lib/ameba/
+/lib/mcp/
+/lib/discordcr/
+/lib/crimage/
+/lib/pdfbox/
 
 # Libraries don't need dependency lock
 # Dependencies will be locked in applications that use them

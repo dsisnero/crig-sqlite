@@ -67,7 +67,7 @@
 
 require "sqlite3"
 require "json"
-require "crig"
+require "http/client"
 
 module CrigSqlite
   VERSION = "0.1.0"
@@ -220,17 +220,24 @@ module CrigSqlite
     # Convert JSON parameters to SQLite values
     def compile_params : Array(Bool | Float64 | Int64 | String | Nil)
       @params.map do |param|
-        case param
+        # Handle JSON::Any by extracting the raw value
+        raw = param.is_a?(JSON::Any) ? param.raw : param
+
+        case raw
         when Nil
           nil
         when Bool
-          param.as(Bool)
-        when Int64, Int32, Int16, Int8
-          param.as(Int64)
-        when Float64, Float32
-          param.as(Float64)
+          raw.as(Bool)
+        when Int64
+          raw.as(Int64)
+        when Int32
+          raw.as(Int32).to_i64
+        when Float64
+          raw.as(Float64)
+        when Float32
+          raw.as(Float32).to_f64
         when String
-          param.as(String)
+          raw.as(String)
         else
           # For arrays and objects, serialize to JSON string
           param.to_json
@@ -414,6 +421,7 @@ module CrigSqlite
   # Helper function to build WHERE clause for vector search
   def self.build_where_clause(
     request : ::Crig::VectorStore::VectorSearchRequest(SqliteSearchFilter),
+    query_vec : Bytes,
   ) : Tuple(String, Array(Bool | Float64 | Int64 | String | Nil))
     # Start with distance threshold if provided
     threshold = request.threshold || 0.0
@@ -424,8 +432,14 @@ module CrigSqlite
       filter = filter.and(request_filter)
     end
 
-    # Build WHERE clause
-    where_clause = filter.to_sql || ""
+    # Build WHERE clause with MATCH syntax for sqlite-vec
+    filter_sql = filter.to_sql
+    where_clause = if filter_sql
+                     condition = filter_sql.sub("WHERE ", "")
+                     "WHERE e.embedding MATCH ? AND k = ? AND #{condition}"
+                   else
+                     "WHERE e.embedding MATCH ? AND k = ?"
+                   end
 
     # Prepare filter parameters
     params = filter.compile_params
@@ -460,7 +474,7 @@ module CrigSqlite
       table_name = T.name
       db = @store.@db
 
-      where_clause, filter_params = CrigSqlite.build_where_clause(request)
+      where_clause, filter_params = CrigSqlite.build_where_clause(request, query_vec)
 
       # Build the similarity search query with document data
       # We need to select all columns from the document table
@@ -473,11 +487,8 @@ module CrigSqlite
         str << "\nLIMIT ?"
       end
 
-      # query_vec is already Bytes from serialize_embedding
-      query_bytes = query_vec
-
-      # Build parameters: query vector + filter params + samples limit
-      params = [query_bytes.as(DB::Any)] + filter_params + [request.samples.to_i64.as(DB::Any)]
+      # Build parameters: query vector for distance + query vector for MATCH + k + filter params + samples limit
+      params = [query_vec.as(DB::Any), query_vec.as(DB::Any), request.samples.to_i64.as(DB::Any)] + filter_params + [request.samples.to_i64.as(DB::Any)]
 
       results = [] of {Float64, String, D}
 
