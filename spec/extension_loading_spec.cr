@@ -45,7 +45,7 @@ describe "SQLite Extension Loading" do
 
   it "should load sqlite-vec extension" do
     db = DB.open("sqlite3::memory:")
-    
+
     # Find the extension
     extension_path = nil
     ["vec0.dylib", "vec0.so"].each do |name|
@@ -55,7 +55,7 @@ describe "SQLite Extension Loading" do
         break
       end
     end
-    
+
     if extension_path.nil?
       pending "sqlite-vec extension not found - run 'make install-extension'"
     else
@@ -65,15 +65,15 @@ describe "SQLite Extension Loading" do
         # Should load without error
         sqlite_conn.load_extension(extension_path)
       end
-      
+
       # Verify extension works
       db.exec("CREATE VIRTUAL TABLE test_vec USING vec0(embedding float[3])")
       db.exec("INSERT INTO test_vec(rowid, embedding) VALUES (1, '[1.0, 2.0, 3.0]')")
-      
+
       count = db.scalar("SELECT COUNT(*) FROM test_vec").as(Int64)
       count.should eq(1)
     end
-    
+
     db.close
   end
 end
